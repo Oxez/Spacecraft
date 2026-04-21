@@ -3,7 +3,7 @@
 using System.Collections.Concurrent;
 namespace Spacecraft.Framework.SpaceDI.Database.Storage;
 
-public class StorageMemory<K, E> : IStorage<K, E>
+public class StorageMemory<K, E> : IStorage<K, E> where K : notnull where E : class
 {
     private readonly ConcurrentDictionary<K, E> _inMemory;
     private readonly Func<E, K>                 _getterId;
@@ -34,7 +34,7 @@ public class StorageMemory<K, E> : IStorage<K, E>
 
     public void Remove(E entity)
     {
-        _inMemory.Remove(GetKey(entity), out E value);
+        _inMemory.TryRemove(GetKey(entity), out _);
     }
 
     public void Remove(IEnumerable<E> entities)
@@ -61,7 +61,7 @@ public class StorageMemory<K, E> : IStorage<K, E>
         return map;
     }
 
-    public E Get(K key)
+    public E? Get(K key)
     {
         _inMemory.TryGetValue(key, out var entity);
         return entity;
@@ -69,7 +69,7 @@ public class StorageMemory<K, E> : IStorage<K, E>
 
     public E GetOrCreate(K key, E create)
     {
-        E entity = Get(key);
+        var entity = Get(key);
         if (entity == null)
         {
             entity = create;

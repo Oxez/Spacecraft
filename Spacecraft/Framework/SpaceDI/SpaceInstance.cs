@@ -224,15 +224,16 @@ public class SpaceInstance
         }
     }
 
-    private InjectableAttribute HasInjectableAttribute(Type type)
+    private InjectableAttribute? HasInjectableAttribute(Type type)
     {
-        while (type != null && type != typeof(object))
+        Type? currentType = type;
+        while (currentType != null && currentType != typeof(object))
         {
-            var attr = type.GetCustomAttribute<InjectableAttribute>(inherit: false);
+            var attr = currentType.GetCustomAttribute<InjectableAttribute>(inherit: false);
             if (attr != null)
                 return attr;
 
-            type = type.BaseType;
+            currentType = currentType.BaseType;
         }
 
         return null;
@@ -270,8 +271,8 @@ public class SpaceInstance
 
     private void FieldsInject()
     {
-        // 1. UseCases dependencies (_repositories & _events & _usecases)
-        var depsForUseCases = _repositories.Concat(_events).Concat(_usecases)
+        // 1. UseCases dependencies (_repositories & _events & _services & _usecases)
+        var depsForUseCases = _repositories.Concat(_events).Concat(_services).Concat(_usecases)
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
         foreach (var usecase in _usecases.Values)
         {
@@ -286,8 +287,7 @@ public class SpaceInstance
             FieldsInject(service, depsForServices);
         }
 
-        // 3. Controllers dependencies (_services & _repositories & _events)
-
+        // 3. Controllers dependencies (_services & _repositories & _events & _usecases)
         var depsForControllers = depsForServices
             .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
         foreach (var controller in _controllers.Values)
@@ -351,6 +351,8 @@ public class SpaceInstance
             return controller;
         if (_events.TryGetValue(type, out var _event))
             return _event;
+        if (_usecases.TryGetValue(type, out var usecase))
+            return usecase;
 
         throw new InvalidOperationException($"Instance of type {type.Name} is not registered.");
     }

@@ -1,12 +1,552 @@
-﻿<Window x:Class="Spacecraft.MainWindow"
+<Window x:Class="Spacecraft.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Spacecraft"
+        xmlns:vm="clr-namespace:Spacecraft.Core.CommandConsole.Presentation"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="{Binding WindowTitle}"
+        Width="1480"
+        Height="920"
+        MinWidth="1280"
+        MinHeight="780"
+        Background="#111111"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
 
+        <Style x:Key="PanelBorder" TargetType="Border">
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Background" Value="#80232324"/>
+            <Setter Property="BorderBrush" Value="#14FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="Background" Value="#171717"/>
+        </Style>
+
+        <Style TargetType="Thumb">
+            <Setter Property="Background" Value="#4D4D4D"/>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="#171717"/>
+            <Setter Property="BorderBrush" Value="#1FFFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontFamily" Value="Bahnschrift SemiCondensed"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonChrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="0"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonChrome" Property="Background" Value="#000000"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonChrome" Property="Background" Value="#000000"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonChrome" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#000000"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PrimaryActionButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Foreground" Value="#111111"/>
+            <Setter Property="Background" Value="#F7C901"/>
+            <Setter Property="BorderBrush" Value="#F7C901"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Background" Value="#050505"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#111111">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="104"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Margin="14,14,14,10" Padding="14,12" CornerRadius="20" Background="#F2111111" BorderBrush="#14FFFFFF" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="ORBITAL OPERATIONS / COMMAND SHELL"/>
+                    <TextBlock Margin="0,6,0,0" FontFamily="Bahnschrift SemiCondensed" FontSize="28" FontWeight="SemiBold" Text="{Binding WindowTitle}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
+                    <Button Margin="0,0,10,0" Style="{StaticResource GhostButton}" Command="{Binding ToggleAlarmDrawerCommand}" Content="Alarm Feed"/>
+                    <Button Margin="0,0,10,0" Style="{StaticResource GhostButton}" Command="{Binding ToggleJournalDrawerCommand}" Content="Ops Log"/>
+                    <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleArchiveDrawerCommand}" Content="Archive"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="14,0,14,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="356"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="82"/>
+                    <RowDefinition Height="320"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,12,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="620" Style="{StaticResource PanelBorder}" Padding="10">
+                        <UniformGrid Columns="5">
+                            <Button Margin="0,0,8,0" Style="{StaticResource PrimaryActionButton}" Command="{Binding TickCommand}" Content="Advance Tick"/>
+                            <Button Margin="0,0,8,0" Style="{StaticResource ActionButton}" Command="{Binding ToggleSimulationCommand}" Content="Toggle Realtime"/>
+                            <Button Margin="0,0,8,0" Style="{StaticResource ActionButton}" Command="{Binding ResetCommand}" Content="Reset Mission"/>
+                            <Button Margin="0,0,8,0" Style="{StaticResource ActionButton}" Command="{Binding SaveSnapshotCommand}" Content="Save Archive"/>
+                            <Button Style="{StaticResource ActionButton}" Command="{Binding LoadSnapshotCommand}" Content="Load Archive"/>
+                        </UniformGrid>
+                    </Border>
+
+                    <Border Grid.Column="1" Margin="12,0,0,0" Style="{StaticResource PanelBorder}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" FontFamily="Bahnschrift SemiCondensed" FontSize="17" TextWrapping="Wrap" Text="{Binding StatusLine}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Border Margin="0,0,8,0" Padding="10,4" CornerRadius="10" Background="#050505" BorderBrush="#14FFFFFF" BorderThickness="1">
+                                    <TextBlock FontFamily="Cascadia Code" FontSize="13" Text="{Binding MissionClock}"/>
+                                </Border>
+                                <Border Margin="0,0,8,0" Padding="10,4" CornerRadius="10" Background="#050505" BorderBrush="#40F7C901" BorderThickness="1">
+                                    <TextBlock Foreground="#F7C901" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding SimulationState}"/>
+                                </Border>
+                                <Border Margin="0,0,8,0" Padding="10,4" CornerRadius="10" Background="#050505" BorderBrush="#40F7C901" BorderThickness="1">
+                                    <TextBlock Foreground="#F7C901" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding ThreatLevel}"/>
+                                </Border>
+                                <Border Margin="0,0,8,0" Padding="10,4" CornerRadius="10" Background="#050505" BorderBrush="#14FFFFFF" BorderThickness="1">
+                                    <TextBlock Foreground="#F7C901" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding ResearchLabel}"/>
+                                </Border>
+                                <Border Padding="10,4" CornerRadius="10" Background="#050505" BorderBrush="#14FFFFFF" BorderThickness="1">
+                                    <TextBlock Foreground="#F7C901" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding ReplayState}"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="1" Margin="0,0,12,12" Style="{StaticResource PanelBorder}" Padding="14">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="SUBSYSTEM GRID"/>
+                            <TextBlock Grid.Column="1" Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding CommandCount}"/>
+                        </Grid>
+                        <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding StatusCards}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:StatusCardViewModel}">
+                                    <Border Margin="0,0,10,10" Padding="12" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1" MinHeight="112">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding Name}"/>
+                                            <TextBlock Grid.Row="1" Margin="0,7,0,0" Foreground="#FFFFFF" FontFamily="Cascadia Code" FontSize="17" FontWeight="SemiBold" Text="{Binding Value}"/>
+                                            <StackPanel Grid.Row="2" Margin="0,7,0,0">
+                                                <TextBlock Foreground="{Binding Accent}" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="{Binding Health}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="12" TextWrapping="Wrap" Text="{Binding Summary}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.68*"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Margin="0,0,12,0" Style="{StaticResource PanelBorder}" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="MODULE BUS"/>
+                            <DataGrid Grid.Row="1"
+                                      Margin="0,12,0,0"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      CanUserDeleteRows="False"
+                                      HeadersVisibility="Column"
+                                      IsReadOnly="True"
+                                      ItemsSource="{Binding Modules}"
+                                      Background="#111111"
+                                      BorderThickness="0"
+                                      GridLinesVisibility="Horizontal"
+                                      RowBackground="#111111"
+                                      AlternatingRowBackground="#171717"
+                                      Foreground="#FFFFFF"
+                                      RowHeight="26"
+                                      ColumnHeaderHeight="30">
+                                <DataGrid.Resources>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#171717"/>
+                                        <Setter Property="Foreground" Value="#9FFFFFFF"/>
+                                        <Setter Property="BorderBrush" Value="#14FFFFFF"/>
+                                        <Setter Property="FontFamily" Value="Bahnschrift SemiCondensed"/>
+                                        <Setter Property="Padding" Value="8,6"/>
+                                    </Style>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="BorderBrush" Value="#14FFFFFF"/>
+                                        <Setter Property="Padding" Value="8,4"/>
+                                    </Style>
+                                </DataGrid.Resources>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Width="1.1*" Header="Module" Binding="{Binding Name}"/>
+                                    <DataGridTextColumn Width="0.8*" Header="Integrity" Binding="{Binding Integrity}"/>
+                                    <DataGridTextColumn Width="0.55*" Header="Crew" Binding="{Binding Crew}"/>
+                                    <DataGridTextColumn Width="0.85*" Header="State" Binding="{Binding State}"/>
+                                    <DataGridTextColumn Width="1.7*" Header="Summary" Binding="{Binding Summary}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1" Margin="0,0,12,0" Style="{StaticResource PanelBorder}" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="OPERATOR OVERVIEW"/>
+                                <TextBlock Grid.Column="1" Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding CommandCount}"/>
+                            </Grid>
+
+                            <Border Grid.Row="1" Margin="0,12,0,10" Padding="14" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="SIMULATION STATUS"/>
+                                    <TextBlock Margin="0,8,0,0" Foreground="#F7C901" FontFamily="Bahnschrift SemiCondensed" FontSize="26" Text="{Binding SimulationState}"/>
+                                    <TextBlock Margin="0,6,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding ReplayState}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="2" Margin="0,0,0,10" Padding="14" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="MISSION CLOCK"/>
+                                    <TextBlock Margin="0,8,0,0" FontFamily="Cascadia Code" FontSize="24" FontWeight="SemiBold" Text="{Binding MissionClock}"/>
+                                    <TextBlock Margin="0,6,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding StatusLine}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="3" Padding="14" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="PRIORITY DIRECTIVE"/>
+                                    <TextBlock Margin="0,8,0,0" Foreground="#FDBA54" FontFamily="Bahnschrift SemiCondensed" FontSize="24" Text="{Binding ThreatLevel}"/>
+                                    <TextBlock Margin="0,6,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="Stabilize critical subsystems, monitor alarm feed, and dispatch archive recovery only after immediate station risk is contained."/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource PanelBorder}" Padding="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="ARCHIVE"/>
+                            <TextBlock Margin="0,6,0,0" FontFamily="Bahnschrift SemiCondensed" FontSize="19" Text="{Binding ArchiveState}"/>
+                            <TextBlock Margin="0,4,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding ArchiveHint}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="REPLAY"/>
+                            <TextBlock Margin="0,6,0,0" Foreground="#F7C901" FontFamily="Bahnschrift SemiCondensed" FontSize="19" Text="{Binding ReplayState}"/>
+                            <TextBlock Margin="0,4,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding CommandCount}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Margin="0,10,0,10" Style="{StaticResource PanelBorder}" Padding="14">
+                    <StackPanel>
+                        <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="THREAT BOARD"/>
+                        <TextBlock Margin="0,8,0,0" Foreground="#FDBA54" FontFamily="Bahnschrift SemiCondensed" FontSize="28" Text="{Binding ThreatLevel}"/>
+                        <TextBlock Margin="0,4,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding StatusLine}"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Row="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="0.95*"/>
+                        <RowDefinition Height="1.05*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,10" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="ACTIVE SIGNALS"/>
+                                <TextBlock Grid.Column="1" Margin="0,0,10,0" Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding AlarmCount}"/>
+                                <Button Grid.Column="2" Style="{StaticResource GhostButton}" Command="{Binding ToggleAlarmDrawerCommand}" Content="Expand"/>
+                            </Grid>
+                            <ListBox Grid.Row="1" Margin="0,10,0,0" ItemsSource="{Binding AlarmPreview}" Background="Transparent" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:AlarmRowViewModel}">
+                                        <Border Margin="0,0,0,8" Padding="12" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Foreground="#80FFFFFF" FontFamily="Cascadia Code" FontSize="12" Text="{Binding Code}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="17" Text="{Binding Title}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding Message}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Style="{StaticResource PanelBorder}" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="RECENT OPS LOG"/>
+                                <TextBlock Grid.Column="1" Margin="0,0,10,0" Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" Text="{Binding JournalCount}"/>
+                                <Button Grid.Column="2" Style="{StaticResource GhostButton}" Command="{Binding ToggleJournalDrawerCommand}" Content="Expand"/>
+                            </Grid>
+                            <ListBox Grid.Row="1" Margin="0,10,0,0" ItemsSource="{Binding JournalPreview}" Background="Transparent" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:JournalRowViewModel}">
+                                        <Border Margin="0,0,0,8" Padding="12" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Foreground="#80FFFFFF" FontFamily="Cascadia Code" FontSize="12" Text="{Binding Tick}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="16" Text="{Binding Title}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding Message}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Border Grid.ColumnSpan="2"
+                    Panel.ZIndex="20"
+                    Background="#EB111111"
+                    Visibility="{Binding IsAlarmDrawerOpen, Converter={StaticResource BoolToVisibility}}">
+                <Grid HorizontalAlignment="Right" Width="390" Background="#111111">
+                    <Border Padding="18" Background="#111111" BorderBrush="#14FFFFFF" BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock FontFamily="Bahnschrift SemiCondensed" FontSize="24" Text="Alarm Feed"/>
+                                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Command="{Binding CloseDrawersCommand}" Content="Close"/>
+                            </Grid>
+                            <ListBox Grid.Row="1" Margin="0,16,0,0" ItemsSource="{Binding ActiveAlarms}" Background="Transparent" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:AlarmRowViewModel}">
+                                        <Border Margin="0,0,0,12" Padding="14" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Foreground="#80FFFFFF" FontFamily="Cascadia Code" FontSize="12" Text="{Binding Code}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="18" Text="{Binding Title}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding Message}"/>
+                                                <TextBlock Margin="0,6,0,0" Foreground="#FDBA54" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="{Binding Severity}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.ColumnSpan="2"
+                    Panel.ZIndex="20"
+                    Background="#EB111111"
+                    Visibility="{Binding IsJournalDrawerOpen, Converter={StaticResource BoolToVisibility}}">
+                <Grid HorizontalAlignment="Right" Width="390" Background="#111111">
+                    <Border Padding="18" Background="#111111" BorderBrush="#14FFFFFF" BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock FontFamily="Bahnschrift SemiCondensed" FontSize="24" Text="Operations Log"/>
+                                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Command="{Binding CloseDrawersCommand}" Content="Close"/>
+                            </Grid>
+                            <ListBox Grid.Row="1" Margin="0,16,0,0" ItemsSource="{Binding Journal}" Background="Transparent" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:JournalRowViewModel}">
+                                        <Border Margin="0,0,0,12" Padding="14" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Foreground="#80FFFFFF" FontFamily="Cascadia Code" FontSize="12" Text="{Binding Tick}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="18" Text="{Binding Title}"/>
+                                                <TextBlock Margin="0,4,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding Message}"/>
+                                                <TextBlock Margin="0,6,0,0" Foreground="#F7C901" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="{Binding Severity}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.ColumnSpan="2"
+                    Panel.ZIndex="20"
+                    Background="#EB111111"
+                    Visibility="{Binding IsArchiveDrawerOpen, Converter={StaticResource BoolToVisibility}}">
+                <Grid HorizontalAlignment="Right" Width="390" Background="#111111">
+                    <Border Padding="18" Background="#111111" BorderBrush="#14FFFFFF" BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock FontFamily="Bahnschrift SemiCondensed" FontSize="24" Text="Mission Archive"/>
+                                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Command="{Binding CloseDrawersCommand}" Content="Close"/>
+                            </Grid>
+                            <Border Grid.Row="1" Margin="0,16,0,12" Padding="14" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="ARCHIVE STATUS"/>
+                                    <TextBlock Margin="0,6,0,0" FontFamily="Bahnschrift SemiCondensed" FontSize="18" Text="{Binding ArchiveState}"/>
+                                    <TextBlock Margin="0,4,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap" Text="{Binding ArchiveHint}"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                <Button Margin="0,0,10,0" Style="{StaticResource PrimaryActionButton}" Command="{Binding SaveSnapshotCommand}" Content="Save Mission Archive"/>
+                                <Button Style="{StaticResource ActionButton}" Command="{Binding LoadSnapshotCommand}" Content="Load Mission Archive"/>
+                            </StackPanel>
+                            <Border Grid.Row="3" Margin="0,16,0,0" Padding="14" CornerRadius="14" Background="#171717" BorderBrush="#1FFFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Foreground="#80FFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="12" Text="ARCHIVE CONTENT"/>
+                                    <TextBlock Margin="0,6,0,0" Foreground="#9FFFFFFF" FontFamily="Bahnschrift SemiCondensed" FontSize="13" TextWrapping="Wrap"
+                                               Text="Mission archives persist snapshot state, command journal, event feed and telemetry history. Restoring an archive rebuilds the operator timeline and keeps deterministic replay verification live."/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

@@ -3,7 +3,7 @@
 using System.Collections.Concurrent;
 namespace Spacecraft.Framework.SpaceDI.Database.Storage;
 
-public class StorageMemoryTree<K, K2, E> where K2 : notnull where K : notnull
+public class StorageMemoryTree<K, K2, E> where K2 : notnull where K : notnull where E : class
 {
     private readonly ConcurrentDictionary<K, E>           _inMemory;
     private readonly ConcurrentDictionary<K2, HashSet<E>> _secondaryIndex;
@@ -66,7 +66,7 @@ public class StorageMemoryTree<K, K2, E> where K2 : notnull where K : notnull
         }
     }
 
-    public E Get(K key)
+    public E? Get(K key)
     {
         _inMemory.TryGetValue(key, out var entity);
         return entity;

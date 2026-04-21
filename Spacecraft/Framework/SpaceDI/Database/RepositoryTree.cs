@@ -4,7 +4,7 @@ using Spacecraft.Framework.SpaceDI.Attr;
 using Spacecraft.Framework.SpaceDI.Database.Storage;
 namespace Spacecraft.Framework.SpaceDI.Database;
 
-public class RepositoryTree<K, K2, E>
+public class RepositoryTree<K, K2, E> where K : notnull where K2 : notnull where E : class
 {
     protected StorageMemoryTree<K, K2, E> _memoryCache { get; set; }
     private readonly bool _cacheEnabled;
@@ -28,7 +28,7 @@ public class RepositoryTree<K, K2, E>
 
     public int Count() => _memoryCache.Count();
 
-    public E Get(K key) => _memoryCache.Get(key);
+    public E? Get(K key) => _memoryCache.Get(key);
     public IEnumerable<E> GetBySecondaryKey(K2 key2) => _memoryCache.GetBySecondaryKey(key2);
     public IEnumerable<E> GetAll() => _memoryCache.GetAll();
     public IEnumerable<E> GetAllSecondary() => _memoryCache.GetAllSecondary();
@@ -98,7 +98,12 @@ public class RepositoryTree<K, K2, E>
         Add(data);
     }
 
-    public void Delete(K key, bool useSql = true) => Delete(Get(key), useSql);
+    public void Delete(K key, bool useSql = true)
+    {
+        var entity = Get(key);
+        if (entity != null)
+            Delete(entity, useSql);
+    }
 
     public void Delete(E data, bool useSql = true)
     {

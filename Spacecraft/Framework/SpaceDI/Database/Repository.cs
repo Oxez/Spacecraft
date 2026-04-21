@@ -4,7 +4,7 @@ using System.Diagnostics;
 using Spacecraft.Framework.SpaceDI.Database.Storage;
 namespace Spacecraft.Framework.SpaceDI.Database;
 
-public class Repository<K, E>
+public class Repository<K, E> where K : notnull where E : class
 {
     protected StorageMemory<K, E> _memoryCache { get; set; }
     private readonly Func<E, K> _getterId;
@@ -21,7 +21,7 @@ public class Repository<K, E>
         return _memoryCache.Count();
     }
 
-    public E Get(K key)
+    public E? Get(K key)
     {
         return _memoryCache.Get(key);
     }
@@ -30,7 +30,7 @@ public class Repository<K, E>
     {
         var v = Get(key);
         Debug.Assert(v != null);
-        return v;
+        return v!;
     }
 
     public E GetOrCreate(E create)

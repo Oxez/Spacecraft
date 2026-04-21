@@ -4,16 +4,14 @@ using System.IO;
 using System.Text.Json;
 namespace Spacecraft.Framework.SpaceDI.Database;
 
-public class RepositoryJson<K, E> : Repository<K, E>
+public class RepositoryJson<K, E> : Repository<K, E> where K : notnull where E : class
 {
     private readonly string _folderPath;
-    private readonly Func<E, K> _getterId;
     private readonly JsonSerializerOptions _jsonOptions;
 
     public RepositoryJson(string folderPath, Func<E, K> getterId) : base(getterId)
     {
-        _folderPath = Path.Combine(Directory.GetCurrentDirectory(), folderPath) ?? throw new ArgumentNullException(nameof(folderPath));
-        _getterId = getterId ?? throw new ArgumentNullException(nameof(getterId));
+        _folderPath = Path.Combine(Directory.GetCurrentDirectory(), folderPath);
         _jsonOptions = new JsonSerializerOptions { WriteIndented = true };
 
         if (!Directory.Exists(_folderPath))
@@ -32,16 +30,18 @@ public class RepositoryJson<K, E> : Repository<K, E>
             foreach (var file in files)
             {
                 var jsonData = File.ReadAllText(file);
-                entities.Add(JsonSerializer.Deserialize<E>(jsonData, _jsonOptions));
+                var entity = JsonSerializer.Deserialize<E>(jsonData, _jsonOptions);
+                if (entity != null)
+                    entities.Add(entity);
             }
 
-            base.Add(entities);
+            Add(entities);
         }
     }
 
     public E GetOrCreate(K key, Func<E> creator)
     {
-        var exist = base.Get(key);
+        var exist = Get(key);
         if (exist != null)
             return exist;
 
