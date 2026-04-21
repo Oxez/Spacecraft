@@ -1,0 +1,35 @@
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+out/
+
+# Package caches
+packages/
+*.nupkg
+*.snupkg
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# IDE settings
+.vs/
+.idea/
+*.iml
+_ReSharper.Caches/
+
+# Logs
+logs/
+*.log
+
+# Generated test and coverage output
+TestResults/
+coverage/
+coverage.*
+
+# OS files
+.DS_Store
+Thumbs.db
